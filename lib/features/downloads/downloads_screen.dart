@@ -6,6 +6,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../core/cache/app_image_cache.dart';
 import '../../core/ui/app_dialog.dart';
+import '../../core/ui/local_progress_format.dart';
 import '../../core/ui/app_toast.dart';
 import '../../core/ui/settings_widgets.dart';
 
@@ -1008,12 +1009,18 @@ class DownloadTile extends StatelessWidget {
         manager.torrentProgress[record.id]?.status == 'copying') {
       return l10n.savingToYourFolder;
     }
-    final pct = (record.progress * 100).round();
+    final pct = (boundedProgressFraction(record.progress) * 100).round();
+    final bytes = estimatedProgressBytes(record.progress, record.bytesTotal);
+    final sizeSuffix = bytes == null || record.isTorrent
+        ? ''
+        : ' · ≈${fmtDownloadSize(bytes)} / ${fmtDownloadSize(record.bytesTotal)}';
     return switch (record.status) {
       DownloadStatus.done =>
         record.bytesTotal > 0
             ? fmtDownloadSize(record.bytesTotal)
             : l10n.downloaded,
+      DownloadStatus.downloading when sizeSuffix.isNotEmpty =>
+        l10n.downloadProgressPercent(pct) + sizeSuffix,
       DownloadStatus.downloading =>
         record.bytesTotal > 0
             ? l10n.downloadProgressPercentOfSize(
@@ -1022,7 +1029,7 @@ class DownloadTile extends StatelessWidget {
                   ) +
                   _torrentSuffix(l10n)
             : l10n.downloadProgressPercent(pct) + _torrentSuffix(l10n),
-      DownloadStatus.paused => l10n.downloadPausedProgress(pct),
+      DownloadStatus.paused => l10n.downloadPausedProgress(pct) + sizeSuffix,
       DownloadStatus.finalizing => l10n.downloadFinalizing,
       DownloadStatus.queued => l10n.downloadQueued,
       DownloadStatus.waitingForNetwork => l10n.offlineTitle,
