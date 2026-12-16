@@ -194,4 +194,47 @@ void main() {
       'Show A S3',
     );
   });
+
+  test('group save date is independent of chosen cover', () async {
+    final first = _item('s', '1', 'First').copyWith(savedAtMs: 10);
+    final second = _item('s', '2', 'Second').copyWith(savedAtMs: 20);
+    final cubit = MyListCubit(
+      _FakeMyListStore([first, second]),
+      _FakeListStatusStore(),
+      _FakeSeriesGroupStore([
+        const SeriesGroup(
+          id: 'g',
+          title: 'Collection',
+          position: 0,
+          memberKeys: ['s::1', 's::2'],
+          coverMode: SeriesCoverMode.entry,
+          coverMemberKey: 's::1',
+        ),
+      ]),
+    );
+    addTearDown(cubit.close);
+    expect(cubit.state.single.item.savedAtMs, 20);
+  });
+
+  test('editing a non-cover title refreshes the saved series', () async {
+    final items = [_item('s', '1', 'First'), _item('s', '2', 'Second')];
+    final store = _FakeMyListStore(items);
+    final cubit = MyListCubit(
+      store,
+      _FakeListStatusStore(),
+      _FakeSeriesGroupStore([
+        const SeriesGroup(
+          id: 'g',
+          title: 'Collection',
+          position: 0,
+          memberKeys: ['s::1', 's::2'],
+        ),
+      ]),
+    );
+    addTearDown(cubit.close);
+    items[1] = items[1].copyWith(title: 'Updated second');
+    store.revision.value++;
+    expect((cubit.state.single as SeriesCardEntry).memberItems.last.title,
+        'Updated second');
+  });
 }
