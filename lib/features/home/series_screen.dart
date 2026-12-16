@@ -1,12 +1,14 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 
 import '../../core/cache/app_image_cache.dart';
 import '../../core/di/injector.dart';
 import '../../core/models/episode.dart';
 import '../../core/models/media_item.dart';
 import '../../core/playback/resume_store.dart';
+import '../../core/playback/list_status_store.dart';
 import '../../core/playback/series_groups.dart';
 import '../../core/repository/catalogue_repository.dart';
 import '../../core/theme/app_colors.dart';
@@ -16,6 +18,7 @@ import '../../core/ui/frosted_surface.dart';
 import '../../core/ui/series_stacked_cover.dart';
 import '../../l10n/l10n.dart';
 import '../detail/detail_screen.dart';
+import 'saved_series_progress.dart';
 import '../player/episode_player_route.dart';
 import '../player/player_screen.dart';
 import 'package:watch_app/core/ui/sized_cached_image.dart';
@@ -257,6 +260,7 @@ class _SeriesScreenState extends State<SeriesScreen>
                     ),
                   ),
                 ),
+                SliverToBoxAdapter(child: _savedProgress(group, byKey)),
                 SliverLayoutBuilder(
                   builder: (context, constraints) {
                     const fadeDistance = 48.0;
@@ -309,6 +313,57 @@ class _SeriesScreenState extends State<SeriesScreen>
           ),
         ],
       ),
+    );
+  }
+
+  Widget _savedProgress(SeriesGroup group, Map<String, MediaItem> byKey) {
+    if (!sl.isRegistered<ListStatusStore>() ||
+        !Hive.isBoxOpen(ListStatusStore.boxName)) {
+      return const SizedBox.shrink();
+    }
+    final store = sl<ListStatusStore>();
+    return ValueListenableBuilder<int>(
+      valueListenable: store.revision,
+      builder: (context, _, _) {
+        final items = [
+          for (final key in group.memberKeys)
+            if (byKey[key] != null) byKey[key]!,
+        ];
+        final summary = savedSeriesProgress(
+          items.map(store.statusOf).toList(),
+        );
+        if (summary.total == 0) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${summary.completed}/${summary.total} titles completed',
+                style: AppText.body.copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: summary.completed / summary.total,
+                  color: AppColors.accent,
+                  backgroundColor: AppColors.surface2,
+                ),
+              ),
+              if (summary.nextPosition != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Next in your saved order: ${summary.nextPosition}',
+                  style: AppText.caption.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 
