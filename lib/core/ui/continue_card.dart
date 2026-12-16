@@ -135,7 +135,9 @@ String? formatContinueSubtitle(
     if (hasEpTitle) {
       return '${l10n.nextUpEpisodePrefix(_formatEpisodeNumber(episodeNumber))} · $epTitle';
     }
-    return l10n.episodeLabel(episodeNumber.toInt());
+    return episodeNumber == episodeNumber.truncateToDouble()
+        ? l10n.episodeLabel(episodeNumber.toInt())
+        : l10n.nextUpEpisodePrefix(_formatEpisodeNumber(episodeNumber));
   }
   return hasEpTitle ? epTitle : null;
 }
