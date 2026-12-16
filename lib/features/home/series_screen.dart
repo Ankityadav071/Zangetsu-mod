@@ -331,6 +331,12 @@ class _SeriesScreenState extends State<SeriesScreen>
               i + 1: store.statusOf(byKey[group.memberKeys[i]]!),
         });
         if (summary.total == 0) return const SizedBox.shrink();
+        final nextPosition = summary.nextPosition;
+        final nextTitle = nextPosition == null
+            ? null
+            : byKey[group.memberKeys[nextPosition - 1]]?.title;
+        final allCompleted = summary.completed == summary.total &&
+            summary.total == group.memberKeys.length;
         return Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
           child: Column(
@@ -349,10 +355,20 @@ class _SeriesScreenState extends State<SeriesScreen>
                   backgroundColor: AppColors.surface2,
                 ),
               ),
-              if (summary.nextPosition != null) ...[
+              if (nextTitle != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Next in your saved order: ${summary.nextPosition}',
+                  'Next in your saved order: $nextPosition · $nextTitle',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ] else if (allCompleted) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'All saved titles completed',
                   style: AppText.caption.copyWith(
                     color: AppColors.textSecondary,
                   ),
