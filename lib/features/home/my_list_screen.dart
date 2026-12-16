@@ -56,6 +56,7 @@ import 'series_screen.dart';
 import 'cubit/tracker_list_cubit.dart';
 import 'arrange_tabs_screen.dart';
 import 'library_filter.dart';
+import 'library_title_search.dart';
 import 'library_tabs.dart';
 import 'my_list_screen_tv.dart';
 import 'search_screen.dart';
@@ -1598,12 +1599,7 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
   /// Search narrows every tab, not just the one on screen — the counts in the
   /// row stay whole so you can still see where the rest of your list is.
   bool _matchesQuery(MyListEntry e) {
-    if (_query.isEmpty) return true;
-    // English titles count too: plenty of entries are filed under a romaji
-    // name nobody would think to type.
-    final q = _query.toLowerCase();
-    return e.item.title.toLowerCase().contains(q) ||
-        (e.item.englishTitle?.toLowerCase() ?? '').contains(q);
+    return matchesLibraryTitle(_query, [e.item.title, e.item.englishTitle]);
   }
 
   /// The selection, in the same id space the tabs use.
