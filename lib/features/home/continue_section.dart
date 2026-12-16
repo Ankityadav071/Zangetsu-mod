@@ -17,6 +17,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/ui/animation_prefs.dart';
 import '../../core/ui/content_row.dart';
 import '../../core/ui/continue_card.dart';
+import '../../core/ui/local_progress_format.dart';
 import '../../core/ui/disintegrating_poster.dart';
 import '../../core/ui/placement_slide.dart';
 import '../../core/ui/poster_card.dart';
@@ -353,17 +354,14 @@ class ContinueReadingRow extends StatelessWidget {
               exitingIds.contains(key) &&
               onExited != null &&
               onLongPress != null;
-          final progress = e.total > 0
-              ? (e.pos / e.total).clamp(0.0, 1.0)
-              : 0.0;
+          final progress = boundedProgress(e.pos, e.total);
+          final chapter = progressEntryNumber(e.chapterNumber);
           Widget card = ContinueReadingCard(
             title: e.title,
             imageUrl: e.cover,
             headers: e.coverHeaders,
             progress: progress,
-            subtitle: e.chapterNumber != null
-                ? 'Chapter ${e.chapterNumber!.toInt()}'
-                : null,
+            subtitle: chapter == null ? null : 'Chapter $chapter',
             onTap: () => onResumeReading(e),
             onLongPress: onLongPress == null ? null : () => onLongPress!(e),
           );
