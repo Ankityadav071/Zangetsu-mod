@@ -177,7 +177,14 @@ class MyListCubit extends Cubit<List<MyListEntry>> {
         SeriesCardEntry(
           group: group,
           memberItems: [for (final m in memberEntries) m.item],
-          displayItem: cover.copyWith(title: group.title),
+          displayItem: cover.copyWith(
+            title: group.title,
+            savedAtMs: memberEntries
+                .map((member) => member.item.savedAtMs)
+                .whereType<int>()
+                .fold<int?>(null, (latest, value) =>
+                    latest == null || value > latest ? value : latest),
+          ),
           status: latest.status,
         ),
       );
@@ -203,8 +210,16 @@ class MyListCubit extends Cubit<List<MyListEntry>> {
         for (var j = 0; j < xKeys.length; j++) {
           if (xKeys[j] != yKeys[j]) return false;
         }
+        for (var j = 0; j < x.memberItems.length; j++) {
+          final previous = x.memberItems[j];
+          final current = y.memberItems[j];
+          if (previous != current ||
+              previous.savedAtMs != current.savedAtMs) {
+            return false;
+          }
+        }
       }
-      if (x.item.url != y.item.url ||
+      if (x.item != y.item ||
           x.item.savedAtMs != y.item.savedAtMs ||
           x.status != y.status) {
         return false;
