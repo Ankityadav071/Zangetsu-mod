@@ -34,6 +34,7 @@ class SourcesBloc extends Bloc<SourcesEvent, SourcesState> {
     on<RepoUpdated>(_onRepoUpdated);
     on<SourceUninstalled>(_onUninstalled);
     on<SourceEnabledToggled>(_onEnabledToggled);
+    on<SourcesDisabled>(_onDisabled);
     on<RepoAdded>(_onRepoAdded);
     on<RepoRefreshed>(_onRepoRefreshed);
     on<RepoRemoved>(_onRepoRemoved);
@@ -217,6 +218,27 @@ class SourcesBloc extends Bloc<SourcesEvent, SourcesState> {
     if (_blocked(emit)) return;
     await _registry.setEnabled(event.key, event.enabled);
     // The box-watch subscription re-emits the fresh snapshot.
+  }
+
+  Future<void> _onDisabled(
+    SourcesDisabled event,
+    Emitter<SourcesState> emit,
+  ) async {
+    if (_blocked(emit)) return;
+    final profile = _profiles?.activeProfile;
+    var disabled = 0;
+    var failed = 0;
+    for (final key in event.keys) {
+      if (_locked || _profiles?.activeProfile != profile) break;
+      try {
+        await _registry.setEnabled(key, false);
+        disabled++;
+      } catch (_) {
+        failed++;
+      }
+    }
+    final remaining = event.keys.length - disabled - failed;
+    _emitNotice(emit, 'Disabled $disabled · Failed $failed · Skipped $remaining');
   }
 
   Future<void> _onRepoAdded(RepoAdded event, Emitter<SourcesState> emit) async {
