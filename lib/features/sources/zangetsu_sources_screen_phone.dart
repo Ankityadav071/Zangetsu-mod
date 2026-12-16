@@ -353,6 +353,24 @@ class _ZInstalledGroup extends StatefulWidget {
 class _ZInstalledGroupState extends State<_ZInstalledGroup> {
   bool _expanded = true;
 
+  Future<void> _disableVisible(BuildContext context) async {
+    final entries = widget.entries.where((entry) => entry.enabled).toList();
+    if (entries.isEmpty) return;
+    final bloc = context.read<SourcesBloc>();
+    final confirmed = await AppDialog.confirm(
+      context,
+      title: 'Disable ${entries.length} providers?',
+      message: 'Only enabled providers shown in this group will be disabled. No extensions or library items will be deleted.',
+      confirmLabel: 'Disable',
+      destructive: false,
+    );
+    if (confirmed != true || !context.mounted || bloc.isClosed) return;
+    bloc.add(SourcesDisabled([
+      for (final entry in entries)
+        ProviderRegistry.providerKey(entry.originRepoUrl, entry.name),
+    ]));
+  }
+
   @override
   Widget build(BuildContext context) {
     final entries = widget.entries;
@@ -392,6 +410,12 @@ class _ZInstalledGroupState extends State<_ZInstalledGroup> {
                     color: AppColors.textTertiary,
                   ),
                 ),
+                if (entries.any((entry) => entry.enabled))
+                  IconButton(
+                    tooltip: 'Disable visible providers',
+                    icon: const Icon(Icons.pause_circle_outline, size: 20),
+                    onPressed: () => _disableVisible(context),
+                  ),
               ],
             ),
           ),
