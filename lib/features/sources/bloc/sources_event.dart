@@ -76,6 +76,14 @@ class SourceEnabledToggled extends SourcesEvent {
   List<Object?> get props => [key, enabled];
 }
 
+/// Disable a confirmed set of already installed providers.
+class SourcesDisabled extends SourcesEvent {
+  SourcesDisabled(Iterable<String> keys) : keys = List.unmodifiable(keys.toSet());
+  final List<String> keys;
+  @override
+  List<Object?> get props => [keys];
+}
+
 /// Fetch + cache a repo manifest from [url], optionally renaming it.
 class RepoAdded extends SourcesEvent {
   const RepoAdded(this.url, {this.customName});
