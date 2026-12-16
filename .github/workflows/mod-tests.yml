@@ -5,6 +5,10 @@ on:
       - mod/safe-ui-improvements
   workflow_dispatch:
 
+concurrency:
+  group: mod-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -25,7 +29,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Run local search regression tests
-        run: flutter test test/features/home/library_title_search_test.dart test/core/playback/search_history_test.dart test/core/ui/local_progress_format_test.dart
+        run: flutter test test/features/home/library_title_search_test.dart test/core/playback/search_history_test.dart test/core/ui/local_progress_format_test.dart test/features/home/saved_series_progress_test.dart
 
       - name: Prepare required Android NDK and CMake
         shell: bash
