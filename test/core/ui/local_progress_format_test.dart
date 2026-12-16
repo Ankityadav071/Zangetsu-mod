@@ -19,4 +19,17 @@ void main() {
     expect(boundedProgressPercent(-1, 10), 0);
     expect(boundedProgressPercent(5, 0), 0);
   });
+  test('stored fractions clamp invalid and out-of-range values', () {
+    expect(boundedProgressFraction(-0.2), 0.0);
+    expect(boundedProgressFraction(1.2), 1.0);
+    expect(boundedProgressFraction(double.nan), 0.0);
+    expect(boundedProgressFraction(double.infinity), 0.0);
+  });
+  test('estimated size stays bounded and unknown totals stay unknown', () {
+    expect(estimatedProgressBytes(0.25, 1000), 250);
+    expect(estimatedProgressBytes(1.2, 1000), 1000);
+    expect(estimatedProgressBytes(-0.2, 1000), 0);
+    expect(estimatedProgressBytes(0.5, 0), isNull);
+    expect(estimatedProgressBytes(double.nan, 1000), isNull);
+  });
 }
