@@ -1,0 +1,48 @@
+name: Publish first mod pre-release
+
+on:
+  push:
+    branches:
+      - mod/safe-ui-improvements
+    paths:
+      - '.github/workflows/publish-first-mod.yml'
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'Ankityadav071/Zangetsu-mod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Retrieve previously successful APK
+        uses: actions/download-artifact@v4
+        with:
+          name: zangetsu-mod-debug
+          run-id: '49907509610'
+          github-token: ${{ github.token }}
+          path: release-apk
+
+      - name: Publish experimental pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s release-apk/app-debug.apk
+          mv release-apk/app-debug.apk release-apk/Zangetsu-Mod-v0.1.0-debug.apk
+          cd release-apk
+          sha256sum Zangetsu-Mod-v0.1.0-debug.apk > SHA256SUMS.txt
+          if gh release view mod-v0.1.0 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release already exists; leaving it unchanged."
+            exit 0
+          fi
+          gh release create mod-v0.1.0 Zangetsu-Mod-v0.1.0-debug.apk SHA256SUMS.txt \
+            --repo "$GH_REPO" \
+            --target e05bb33582d44509e6537171d06cd10c31650542 \
+            --title "Zangetsu Mod v0.1.0 (Experimental)" \
+            --prerelease \
+            --notes "First experimental Android debug build. Built successfully in Actions run 49907509610; 17 targeted automated tests passed. Includes local library search, progress formatting, saved series completion indicators and estimated download sizes. Device testing and remaining planned features are not complete. Separate application ID; upstream GPL-3.0 source is included through this release tag."
