@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - mod/safe-ui-improvements
+    tags:
+      - 'mod-build-*'
   workflow_dispatch:
 
 concurrency:
@@ -32,6 +34,7 @@ jobs:
         run: flutter test test/features/home/library_title_search_test.dart test/core/playback/search_history_test.dart test/core/ui/local_progress_format_test.dart test/features/home/saved_series_progress_test.dart test/features/home/my_list_cubit_test.dart
 
       - name: Prepare required Android NDK and CMake
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/mod-build-')
         shell: bash
         run: |
           set -euo pipefail
@@ -54,11 +57,13 @@ jobs:
           done
 
       - name: Build isolated Android debug APK
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/mod-build-')
         env:
           ZANGETSU_NO_DISCORD: "1"
           ZANGETSU_PERSONAL_MOD: "1"
         run: flutter build apk --debug
       - name: Upload test APK
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/mod-build-')
         uses: actions/upload-artifact@v4
         with:
           name: zangetsu-mod-debug
