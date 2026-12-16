@@ -42,6 +42,9 @@ val noDiscord =
 val isNightly =
     System.getenv("ZANGETSU_NIGHTLY") == "1" || project.hasProperty("nightly")
 
+// Personal debug build, isolated from both the official and nightly packages.
+val isPersonalMod = System.getenv("ZANGETSU_PERSONAL_MOD") == "1"
+
 android {
     namespace = "com.spyou.watch_app"
     compileSdk = flutter.compileSdkVersion
@@ -69,7 +72,11 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resValue("string", "app_name", if (isNightly) "Zangetsu Nightly" else "Zangetsu")
+        resValue("string", "app_name", when {
+            isPersonalMod -> "Zangetsu Mod"
+            isNightly -> "Zangetsu Nightly"
+            else -> "Zangetsu"
+        })
         if (noDiscord) {
             externalNativeBuild {
                 cmake {
@@ -163,7 +170,8 @@ android {
             else
                 signingConfigs.getByName("debug")
             // Nightly ((isNightly)): own package so it never overwrites release.
-            if (isNightly) applicationIdSuffix = ".nightly"
+            if (isPersonalMod) applicationIdSuffix = ".mod"
+            else if (isNightly) applicationIdSuffix = ".nightly"
             if (providers.gradleProperty("vpsSyncTestBuild").orNull == "true") {
                 applicationIdSuffix = ".vpstest"
             }
