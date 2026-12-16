@@ -325,13 +325,11 @@ class _SeriesScreenState extends State<SeriesScreen>
     return ValueListenableBuilder<int>(
       valueListenable: store.revision,
       builder: (context, _, _) {
-        final items = [
-          for (final key in group.memberKeys)
-            if (byKey[key] != null) byKey[key]!,
-        ];
-        final summary = savedSeriesProgress(
-          items.map(store.statusOf).toList(),
-        );
+        final summary = savedSeriesProgress({
+          for (var i = 0; i < group.memberKeys.length; i++)
+            if (byKey[group.memberKeys[i]] != null)
+              i + 1: store.statusOf(byKey[group.memberKeys[i]]!),
+        });
         if (summary.total == 0) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
