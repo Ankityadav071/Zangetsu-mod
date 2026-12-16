@@ -1599,7 +1599,15 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
   /// Search narrows every tab, not just the one on screen — the counts in the
   /// row stay whole so you can still see where the rest of your list is.
   bool _matchesQuery(MyListEntry e) {
-    return matchesLibraryTitle(_query, [e.item.title, e.item.englishTitle]);
+    return matchesLibraryTitle(_query, [
+      e.item.title,
+      e.item.englishTitle,
+      if (e is SeriesCardEntry)
+        for (final member in e.memberItems) ...[
+          member.title,
+          member.englishTitle,
+        ],
+    ]);
   }
 
   /// The selection, in the same id space the tabs use.
