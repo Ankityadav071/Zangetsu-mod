@@ -42,7 +42,8 @@ class SearchHistory {
   }
 
   Future<void> remove(String query) async {
-    final list = recent()
+    // recent() may be a const empty list on a fresh install.
+    final list = recent().toList()
       ..removeWhere((e) => e.toLowerCase() == query.trim().toLowerCase());
     await _box.put(_key, list);
   }
