@@ -63,6 +63,7 @@ import '../sources/source_picker_row_actions.dart';
 import '../sources/zangetsu_sources_screen.dart';
 import '../update/update_dialog.dart';
 import 'continue_section.dart';
+import '../../core/ui/local_progress_format.dart';
 import '../../core/ui/placement_slide.dart';
 import 'my_list_screen.dart';
 import 'tracker_continue_section.dart';
@@ -670,6 +671,7 @@ class _HomeViewState extends State<_HomeView>
       sourceId: e.sourceId,
     );
     final pct = (e.progress * 100).round();
+    final episode = progressEntryNumber(e.episodeNumber);
     showMediaInfoSheet(
       context,
       title: e.showTitle,
@@ -679,8 +681,8 @@ class _HomeViewState extends State<_HomeView>
       inMyList: _myList.contains(stub),
       playLabel: 'Resume',
       progress: e.progress,
-      progressLabel: e.episodeNumber != null
-          ? 'Episode ${e.episodeNumber!.toInt()} · $pct% watched'
+      progressLabel: episode != null
+          ? 'Episode $episode · $pct% watched'
           : '$pct% watched',
       onPlay: () => _resume(e),
       onOpenDetail: () => _openDetail(stub),
@@ -717,8 +719,9 @@ class _HomeViewState extends State<_HomeView>
       type: e.type,
       sourceId: e.sourceId,
     );
-    final pct = e.total > 0 ? ((e.pos / e.total) * 100).round() : 0;
-    final progress = e.total > 0 ? (e.pos / e.total).clamp(0.0, 1.0) : 0.0;
+    final pct = boundedProgressPercent(e.pos, e.total);
+    final progress = boundedProgress(e.pos, e.total);
+    final chapter = progressEntryNumber(e.chapterNumber);
     showMediaInfoSheet(
       context,
       title: e.title,
@@ -727,8 +730,8 @@ class _HomeViewState extends State<_HomeView>
       inMyList: _myList.contains(stub),
       playLabel: 'Read',
       progress: progress,
-      progressLabel: e.chapterNumber != null
-          ? 'Chapter ${e.chapterNumber!.toInt()} · $pct% read'
+      progressLabel: chapter != null
+          ? 'Chapter $chapter · $pct% read'
           : '$pct% read',
       onPlay: () => _resumeReading(e),
       onOpenDetail: () => _openDetail(stub),
